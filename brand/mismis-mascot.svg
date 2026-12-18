@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 224" width="200" height="224" role="img" aria-label="Mişmiş, Habibi'nin maskotu">
+  <g stroke="#26342F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path d="M134 200c34 2 50-22 36-46-6-10-2-18 6-20" fill="none" stroke-width="17"/>
+    <path d="M134 200c34 2 50-22 36-46-6-10-2-18 6-20" fill="none" stroke="#E7BD70" stroke-width="10"/>
+    <!-- body -->
+    <path d="M62 124c-14 34-14 72 6 88h64c20-16 20-54 6-88Z" fill="#E7BD70"/>
+    <path d="M84 150c-4 20-2 40 6 56h20c8-16 10-36 6-56Z" fill="#F2E5CC" stroke="none"/>
+    <!-- paws -->
+    <ellipse cx="82" cy="210" rx="15" ry="9" fill="#F2E5CC"/>
+    <ellipse cx="118" cy="210" rx="15" ry="9" fill="#F2E5CC"/>
+    <!-- wesekh collar -->
+    <path d="M64 124q36 26 72 0l-3 14q-33 26-66 0Z" fill="#174D3B"/>
+    <!-- ears -->
+    <path d="M54 72 46 20q1-8 9-4l34 36Z" fill="#E7BD70"/>
+    <path d="M146 72l8-52q-1-8-9-4l-34 36Z" fill="#E7BD70"/>
+    <path d="M60 62 55 30l22 22Z" fill="#C66C48" stroke="none"/>
+    <path d="M140 62l5-32-22 22Z" fill="#C66C48" stroke="none"/>
+    <!-- head -->
+    <ellipse cx="100" cy="88" rx="58" ry="48" fill="#E7BD70"/>
+  </g>
+  <!-- collar beads -->
+  <g stroke="#26342F" stroke-width="2">
+    <circle cx="78" cy="138" r="4" fill="#5BAFA5"/>
+    <circle cx="89" cy="143" r="4" fill="#E7BD70"/>
+    <circle cx="100" cy="145" r="5" fill="#C66C48"/>
+    <circle cx="111" cy="143" r="4" fill="#E7BD70"/>
+    <circle cx="122" cy="138" r="4" fill="#5BAFA5"/>
+  </g>
+  <!-- forehead markings -->
+  <g stroke="#B8862F" stroke-width="3.5" stroke-linecap="round" fill="none">
+    <path d="M100 46v12M88 50l3 10M112 50l-3 10"/>
+  </g>
+  <!-- muzzle -->
+  <ellipse cx="100" cy="112" rx="20" ry="13" fill="#F2E5CC"/>
+  <!-- cheeks -->
+  <circle cx="66" cy="106" r="8" fill="#C66C48" opacity=".35"/>
+  <circle cx="134" cy="106" r="8" fill="#C66C48" opacity=".35"/>
+  <!-- eyes with kohl wings -->
+  <g fill="#26342F">
+    <ellipse cx="80" cy="88" rx="11" ry="13"/>
+    <ellipse cx="120" cy="88" rx="11" ry="13"/>
+  </g>
+  <g fill="none" stroke="#26342F" stroke-width="3.5" stroke-linecap="round">
+    <path d="M69 86q-5-3-11-3"/>
+    <path d="M131 86q5-3 11-3"/>
+  </g>
+  <g fill="#FFFDF8">
+    <circle cx="84" cy="83" r="4"/><circle cx="77" cy="93" r="1.8"/>
+    <circle cx="124" cy="83" r="4"/><circle cx="117" cy="93" r="1.8"/>
+  </g>
+  <!-- nose and mouth -->
+  <path d="M95 104h10l-5 6Z" fill="#C66C48" stroke="#26342F" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M100 110q-3 7-9 4M100 110q3 7 9 4" fill="none" stroke="#26342F" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- whiskers -->
+  <g stroke="#26342F" stroke-width="1.8" stroke-linecap="round" opacity=".6">
+    <path d="M78 110 56 106M78 115 57 118M122 110l22-4M122 115l21 3"/>
+  </g>
+</svg>
