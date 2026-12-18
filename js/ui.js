@@ -108,13 +108,19 @@ export function mountShell(active) {
     matchMedia("(min-width: 961px)").addEventListener("change", e => e.matches && setOpen(false));
   }
   document.getElementById("bottom-nav")?.remove();
+  // Page entrance: content slides in once per page load; buttons get a ripple.
+  if (!reduced()) { document.body.classList.add("entering"); setTimeout(() => document.body.classList.remove("entering"), 1400); }
   bindStats();
   store.subscribe(bindStats);
 }
 
 export function bindStats() {
   const s = store.get();
-  document.querySelectorAll('[data-bind="xp"]').forEach(e => e.textContent = fmt(s.xp));
+  document.querySelectorAll('[data-bind="xp"]').forEach(e => {
+    const next = fmt(s.xp), prev = e.textContent;
+    e.textContent = next;
+    if (prev && prev !== next && !reduced()) { const pill = e.closest(".pill"); pill?.classList.remove("bump"); void pill?.offsetWidth; pill?.classList.add("bump"); }
+  });
   document.querySelectorAll('[data-bind="streak"]').forEach(e => e.textContent = store.streakAlive());
   const tb = document.getElementById("theme-btn");
   if (tb) tb.innerHTML = icon(s.theme === "dark" ? "sun" : "moon", { size: 20, fill: false });
@@ -215,6 +221,10 @@ export function voiceGender(v) {
 export const arabicVoices = () => voices.filter(v => /^ar([-_]|$)/i.test(v.lang));
 
 export function pickVoice(want) {
+  // A voice the user picked by hand in Başarılar › Sesler always wins.
+  const chosen = store.get().voicePick?.[want];
+  const manual = chosen && arabicVoices().find(v => v.name === chosen);
+  if (manual) return { voice: manual, gender: want, exact: true, pitch: 1, manual: true };
   let best = null, bestScore = -1;
   for (const v of arabicVoices()) {
     const vg = voiceGender(v);
@@ -240,6 +250,10 @@ export function speak(text, opts = {}) {
   const want = voice === "f" || voice === "m" ? voice : learnerVoice();
   const p = pickVoice(want);
   if (!p) return quiet || toast(`${icon("info", { size: 16, fill: false })} Bu cihazda Arapça ses yüklü değil.`);
+  if (!p.exact && !quiet && !sessionStorage.getItem("habibi-voice-warn-" + want)) {
+    sessionStorage.setItem("habibi-voice-warn-" + want, "1");
+    toast(`${icon("info", { size: 16, fill: false })} Bu cihazda Arapça ${want === "f" ? "kadın" : "erkek"} sesi yok, benzetilmiş ses çalıyor. <a href="progress.html#sesler" style="text-decoration:underline">Gerçek ses ekle</a>`);
+  }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/[—–]/g, "،").replace(/\s*\/\s*/g, "، "));
   u.voice = p.voice; u.lang = p.voice.lang; u.pitch = p.pitch;
@@ -268,4 +282,17 @@ export function reveal() {
   if (reduced() || !("IntersectionObserver" in window)) { els.forEach(e => e.classList.add("in")); return; }
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
   els.forEach(e => io.observe(e));
+}
+
+// Ripple on buttons and answer options — every page that loads ui.js.
+if (!document.body.dataset.ripple) {
+  document.body.dataset.ripple = "1";
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest?.(".btn, .option, .example-chip, .pb-item, .pair, .token");
+    if (!b || reduced()) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+    const s = document.createElement("span");
+    s.className = "ripple"; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+    b.append(s); setTimeout(() => s.remove(), 650);
+  });
 }

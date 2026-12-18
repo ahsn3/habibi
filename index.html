@@ -29,49 +29,72 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/landing.css">
   <script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("habibi-progress-v1")||"{}").theme||"light"}catch(e){}</script>
 </head>
-<body>
-  <header class="l-header">
+<body class="landing">
+  <div class="splash" id="splash" aria-hidden="true">
+    <svg class="splash__mark" viewBox="0 0 120 140" width="120" height="140">
+      <path class="splash__arch" d="M10 135V62a50 50 0 0 1 100 0v73Z" />
+      <path class="splash__wave" d="M10 112c17-10 33-10 50 0s33 10 50 0v23H10Z" />
+      <text class="splash__ha" x="60" y="96" text-anchor="middle">ح</text>
+    </svg>
+    <div class="splash__word"><span>h</span><span>a</span><span>b</span><span>i</span><span>b</span><span>i</span></div>
+  </div>
+  <div class="scroll-bar" id="scroll-bar"></div>
+
+  <header class="l-header" id="l-header">
     <div class="container">
       <a class="logo" href="index.html" aria-label="Habibi"><img src="assets/img/habibi-mark-sand.svg" alt="" width="40" height="40"><span class="logo__word">habibi</span></a>
       <nav aria-label="Sayfa menüsü">
         <a href="#ozellikler">Özellikler</a>
+        <a href="#dene">Canlı dene</a>
         <a href="#dersler">Dersler</a>
-        <a href="translator.html">Çevirmen</a>
-        <a href="dashboard.html" class="btn btn--sand btn--sm">Giriş yap</a>
+        <a href="dashboard.html" class="btn btn--sand btn--sm">Başla</a>
       </nav>
     </div>
   </header>
 
   <main>
     <section class="hero">
+      <div class="hero__letters" id="letters" aria-hidden="true"></div>
       <div class="container hero__grid">
         <div>
-          <span class="hero__tag">Türkçe → Mısır Arapçası · Türkçe konuşanlar için</span>
-          <h1>Mısırca konuş.<br><em>Mısır'ı hisset.</em></h1>
-          <p class="hero__ar ar" lang="ar">اتكلم مصري، حِس بمصر</p>
-          <p class="hero__lead">Kitaplardaki resmi Arapça değil; Kahire sokaklarında, filmlerde ve şarkılarda konuşulan gerçek Mısır Arapçası. Günde 5 dakika, oyun gibi.</p>
-          <div class="hero__cta">
-            <a class="btn btn--gold btn--lg" href="dashboard.html" id="start-btn">Yalla, başlayalım! <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <span class="hero__tag anim-up" style="--d:.1s"><span class="dot"></span>Türkçe → Mısır Arapçası · Türkçe konuşanlar için</span>
+          <h1 class="split" aria-label="Mısırca konuş. Mısır'ı hisset.">
+            <span class="w" style="--i:0">Mısırca</span> <span class="w" style="--i:1">konuş.</span><br><em><span class="w" style="--i:2">Mısır'ı</span> <span class="w" style="--i:3">hisset.</span></em>
+          </h1>
+          <div class="hero__rotator anim-up" style="--d:.7s" aria-live="polite">
+            <span class="hero__rot-ar ar" lang="ar" id="rot-ar">أهلاً</span>
+            <span class="hero__rot-eq">=</span>
+            <span class="hero__rot-tr" id="rot-tr">Merhaba</span>
+          </div>
+          <p class="hero__lead anim-up" style="--d:.85s">Kitaplardaki resmi Arapça değil; Kahire sokaklarında, filmlerde ve şarkılarda konuşulan gerçek Mısır Arapçası. Günde 5 dakika, oyun gibi.</p>
+          <div class="hero__cta anim-up" style="--d:1s">
+            <a class="btn btn--gold btn--lg btn--shine" href="dashboard.html" id="start-btn">Yalla, başlayalım! <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <button class="btn btn--sand btn--lg" id="demo-btn">Demo profiliyle gez</button>
           </div>
-          <div class="hero__proof">
-            <div><b>5</b>interaktif ders</div>
-            <div><b>50+</b>gerçek ifade</div>
-            <div><b>%100</b>Mısır lehçesi</div>
+          <div class="hero__proof anim-up" style="--d:1.15s">
+            <div><b data-count="148">0</b>hazır ifade</div>
+            <div><b data-count="234">0</b>kelime</div>
+            <div><b data-count="100" data-suffix="%">0</b>Mısır lehçesi</div>
           </div>
         </div>
-        <div class="hero__art" aria-hidden="true">
-          <div class="arch-frame"><div class="hero__sun"></div></div>
-          <img class="hero__cat" src="assets/img/mismis-mascot.svg" alt="">
-          <div class="bubble bubble--1"><span class="ar" lang="ar">أهلاً يا حبيبي!</span><small>ahlan ya habibi · Merhaba canım!</small></div>
-          <div class="bubble bubble--2"><span class="ar" lang="ar">يلا بينا</span><small>yalla bina · Hadi gidelim</small></div>
-          <div class="bubble bubble--3"><span class="ar" lang="ar">معلش</span><small>ma'lesh · Boş ver</small></div>
+        <div class="hero__art" id="hero-art" aria-hidden="true">
+          <div class="arch-frame" data-depth="8"><div class="hero__sun"></div><div class="hero__birds"><i></i><i></i><i></i></div></div>
+          <img class="hero__cat" data-depth="18" src="assets/img/mismis-mascot.svg" alt="">
+          <div class="bubble bubble--1" data-depth="28"><span class="ar" lang="ar">أهلاً يا حبيبي!</span><small>ahlan ya habibi · Merhaba canım!</small></div>
+          <div class="bubble bubble--2" data-depth="34"><span class="ar" lang="ar">يلا بينا</span><small>yalla bina · Hadi gidelim</small></div>
+          <div class="bubble bubble--3" data-depth="22"><span class="ar" lang="ar">معلش</span><small>ma'lesh · Boş ver</small></div>
         </div>
       </div>
       <div class="hero__skyline" role="img" aria-label="Piramitler, Kahire camileri ve Nil nehri"></div>
     </section>
+
+    <div class="marquee" aria-label="Mısırca kelimeler">
+      <div class="marquee__row" id="mq1"></div>
+      <div class="marquee__row marquee__row--rev" id="mq2"></div>
+    </div>
 
     <section class="section" id="ozellikler">
       <div class="container">
@@ -81,24 +104,50 @@
           <p>Türkçede olmayan ne varsa onu öğretiyoruz; Türkçeyle ortak olanı ise sana hediye ediyoruz.</p>
         </div>
         <div class="grid features">
-          <article class="card card--hover feature reveal">
+          <article class="card card--hover feature tilt reveal">
             <div class="feature__icon fi-1"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
             <h3>Gerçek sokak dili</h3>
             <p>Fusha değil, Masri. Taksicinin, esnafın, arkadaşının konuştuğu dil.</p>
             <div class="feature__demo"><span class="tl">'amel eh?</span><span class="ar" lang="ar">عامل إيه؟</span></div>
           </article>
-          <article class="card card--hover feature reveal d1">
+          <article class="card card--hover feature tilt reveal d1">
             <div class="feature__icon fi-2"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
             <h3>Eril mi, dişil mi?</h3>
             <p>Türkçede "sen" herkese aynı. Mısırcada değil! Her kelimede iki formu birlikte görürsün.</p>
             <div class="feature__demo"><span><span class="chip chip--masc">enta</span> <span class="chip chip--fem">enti</span></span><span class="ar" lang="ar">إنت / إنتي</span></div>
           </article>
-          <article class="card card--hover feature reveal d2">
+          <article class="card card--hover feature tilt reveal d2">
             <div class="feature__icon fi-3"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
             <h3>Oyun gibi öğren</h3>
             <p>XP, seriler, rozetler ve Mişmiş. Her doğru cevap küçük bir kutlama.</p>
             <div class="feature__demo"><span class="pill pill--xp">+10 XP</span><span class="pill pill--streak">🔥 7 gün</span></div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section live" id="dene">
+      <div class="container live__grid">
+        <div class="reveal">
+          <span class="overline">Canlı dene</span>
+          <h2>Türkçe yaz, Mısırca konuş</h2>
+          <p class="muted">Çevirmen sadece kelimeyi değil, <b>kimin konuştuğunu</b> da bilir. Kadın "istiyorum" derken <span class="tl">'ayza</span>, erkek derken <span class="tl">'ayez</span> der. Türkçede olmayan bu farkı Habibi her cümlede gösterir.</p>
+          <ul class="live__list">
+            <li><span class="live__num">148</span>hazır Mısırca ifade, 10 kategori</li>
+            <li><span class="live__num">7</span>cümle kalıbı: "… istiyorum", "… nerede?"…</li>
+            <li><span class="live__num">2</span>yön: Türkçe ⇄ Mısırca</li>
+          </ul>
+          <a class="btn btn--lg" href="translator.html">Çevirmeni aç <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="phone reveal d1" aria-hidden="true">
+          <div class="phone__notch"></div>
+          <div class="phone__screen">
+            <div class="phone__bar"><img src="assets/img/habibi-mark.svg" alt="" width="22" height="22"><b>Çevirmen</b></div>
+            <div class="phone__who"><span id="ph-m">👨 Erkek</span><span id="ph-f">👩 Kadın</span></div>
+            <div class="phone__in"><small>Türkçe</small><p id="ph-in"><span class="caret"></span></p></div>
+            <div class="phone__out"><small>Mısır Arapçası</small><p class="ar" lang="ar" id="ph-ar"></p><i id="ph-tl"></i><span class="phone__chip" id="ph-chip"></span></div>
+            <div class="phone__wave" id="ph-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
         </div>
       </div>
     </section>
@@ -127,6 +176,21 @@
       </div>
     </section>
 
+    <section class="section steps-sec" style="padding-top:0">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="overline">Nasıl çalışır?</span>
+          <h2>Üç adımda Kahire sokaklarında</h2>
+        </div>
+        <div class="steps" id="steps">
+          <svg class="steps__line" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path id="steps-path" d="M60 60 C 250 -20, 330 140, 500 60 S 760 -20, 940 60"/></svg>
+          <div class="step reveal"><span class="step__n">1</span><b>Öğren</b><p>Kelime kartları: Arapça, okunuş, Türkçe ve eril-dişil formlar.</p></div>
+          <div class="step reveal d1"><span class="step__n">2</span><b>Oyna</b><p>Eşleştir, cümle kur, quiz'de süreye karşı yarış. Her doğru +XP.</p></div>
+          <div class="step reveal d2"><span class="step__n">3</span><b>Konuş</b><p>Çevirmenle günlük hayatta kullan: taksi, pazar, kahvehane.</p></div>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="dersler" style="padding-top:0">
       <div class="container">
         <div class="section__head reveal">
@@ -140,10 +204,12 @@
 
     <section class="section" style="padding-top:0">
       <div class="container">
-        <div class="cta-band reveal">
+        <div class="cta-band reveal" id="cta">
+          <div class="cta-band__letters" aria-hidden="true"></div>
+          <img class="cta-band__cat" src="assets/img/mismis-mascot.svg" alt="" aria-hidden="true">
           <h2>Hazır mısın habibi?</h2>
           <p class="ar" lang="ar">يلا نتعلم مصري!</p>
-          <a class="btn btn--gold btn--lg" href="dashboard.html">Ücretsiz başla</a>
+          <a class="btn btn--gold btn--lg btn--shine" href="dashboard.html">Ücretsiz başla</a>
         </div>
       </div>
     </section>
@@ -157,19 +223,6 @@
     </div>
   </footer>
 
-  <script type="module">
-    import { LESSONS } from "./js/data.js";
-    import { store } from "./js/store.js";
-    import { reveal } from "./js/ui.js";
-    document.getElementById("lesson-teasers").innerHTML = LESSONS.map((l, i) => `
-      <a class="card card--hover lesson-teaser reveal d${i % 3}" href="journey.html">
-        <span class="num-badge">${l.order}</span>
-        <span class="ar" lang="ar">${l.ar}</span>
-        <h3>${l.name}</h3>
-        <p>${l.title} · ${l.words.length} kelime</p>
-      </a>`).join("");
-    document.getElementById("demo-btn").addEventListener("click", () => { store.loadDemo(); location.href = "dashboard.html"; });
-    reveal();
-  </script>
+  <script type="module" src="js/landing.js"></script>
 </body>
 </html>

@@ -56,7 +56,7 @@ function render() {
         <div class="card achv ${d ? "" : "locked"}">${medal(a.icon, !d, 80)}<b>${esc(a.name)}</b><span>${esc(a.desc)}</span>${d ? `<small>${icon("check", { size: 12, fill: false })} ${new Date(d + "T12:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}</small>` : ""}</div>`; }).join("")}</div>
     </section>
 
-    <section class="card voice-card" style="margin-top:var(--space-12)">
+    <section class="card voice-card" id="sesler" style="margin-top:var(--space-12);scroll-margin-top:90px">
       <div class="card-head"><h3>${icon("volume", { size: 20, fill: false })} Sesler</h3></div>
       <p class="muted voice-card__lead">Konuşan kadınsa kadın sesi, erkekse erkek sesi duyarsın. "Ana 'ayza" gibi kadının söylediği formlar her zaman kadın sesiyle, "ana 'ayez" gibi erkeğin söylediği formlar her zaman erkek sesiyle okunur. Diğer her şey senin sesinle (yukarıdaki <b>Ben</b> seçimi) okunur, çünkü onları sen söyleyeceksin.</p>
       <div class="voice-card__grid">
@@ -67,6 +67,9 @@ function render() {
         <div><span class="seg-label">Okuma hızı</span><div class="seg" role="group" aria-label="Okuma hızı" id="rate">
           <button data-r="0.85" aria-pressed="${(s.voiceRate || .85) > .7}">Normal</button><button data-r="0.6" aria-pressed="${(s.voiceRate || .85) <= .7}">Yavaş</button></div></div>
         <p class="muted" style="font-size:12px;max-width:380px" id="voice-help"></p>
+      </div>
+      <div class="voice-pick" id="voice-pick"></div>
+      <div class="voice-guide" id="voice-guide">
       </div>
     </section>
     <section class="card demo-note" style="margin-top:var(--space-12);align-items:center;justify-content:space-between;flex-wrap:wrap">
@@ -84,7 +87,8 @@ function render() {
   $("unlock").addEventListener("click", () => { store.set({ unlockAll: !store.get().unlockAll }); toast(store.get().unlockAll ? "Tüm dersler açıldı" : "Kilitler geri geldi"); render(); });
   $("demo").addEventListener("click", () => { store.loadDemo(); toast("Demo profili yüklendi"); render(); });
   $("reset").addEventListener("click", () => { if (confirm("Tüm ilerlemen silinecek. Emin misin?")) { store.reset(); toast("İlerleme sıfırlandı"); render(); } });
-  renderVoices();
+  renderVoices(); renderVoicePick();
+  if (location.hash === "#sesler" && !render.scrolled) { render.scrolled = true; requestAnimationFrame(() => document.getElementById("sesler")?.scrollIntoView({ behavior: "smooth" })); }
 }
 
 // ---------- Voice settings ----------
@@ -109,7 +113,7 @@ function renderVoices() {
   }
   const exactBoth = any && pickVoice("f").exact && pickVoice("m").exact;
   box("voice-help").innerHTML = exactBoth ? "Cihazında hem kadın hem erkek Arapça ses var. Harika!"
-    : "En doğal Mısır sesleri için <b>Microsoft Edge</b> tarayıcısını kullan (Salma ve Shakir). Windows'ta: Ayarlar › Saat ve dil › Konuşma › Ses ekle › <b>Arapça (Mısır)</b>. Telefonda: metin okuma ayarlarından Arapça ses paketini indir.";
+    : "Okuma hızını yavaşa alırsan telaffuzu daha net duyarsın.";
   document.querySelectorAll("#rate button").forEach(b => b.onclick = () => {
     store.set({ voiceRate: +b.dataset.r });
     document.querySelectorAll("#rate button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -117,4 +121,38 @@ function renderVoices() {
   });
 }
 onVoices(renderVoices);
+
+// Manual voice choice + install steps for the visitor's device.
+const GUIDES = {
+  ios: ["iPhone / iPad", "Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › <b>Arapça</b>", "Kadın sesi için <b>Laila</b> ya da <b>Mariam</b>'ı indir (erkek: Majed, Tarik). Sonra bu sayfayı yenile."],
+  android: ["Android", "Ayarlar › Erişilebilirlik › Metin okuma çıkışı › Google Konuşma Hizmetleri › ⚙ › Sesleri yükle › <b>Arapça</b>", "Arapça paketini indir, kadın sesi (ses I ya da II) seç. Sonra bu sayfayı yenile."],
+  mac: ["Mac", "Sistem Ayarları › Erişilebilirlik › Seslendirilen İçerik › Sistem sesi › Sesleri yönet › <b>Arapça</b>", "Laila ya da Mariam'ı indir. Safari ya da Chrome'u yeniden başlat."],
+  windows: ["Windows", "En kolayı: siteyi <b>Microsoft Edge</b> ile aç — Mısırlı kadın sesi Salma ve erkek sesi Shakir hazır gelir.", "Chrome için: Ayarlar › Saat ve dil › Konuşma › Ses ekle › <b>Arapça (Mısır)</b> (Hoda, kadın)."]
+};
+const device = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios"
+  : /Android/.test(navigator.userAgent) ? "android" : /Mac/.test(navigator.platform) ? "mac" : "windows";
+
+function renderVoicePick() {
+  const pickBox = document.getElementById("voice-pick"), guideBox = document.getElementById("voice-guide");
+  if (!pickBox) return;
+  const list = "speechSynthesis" in window ? arabicVoices() : [];
+  const chosen = store.get().voicePick || {};
+  pickBox.innerHTML = list.length > 1 ? `
+    <p class="seg-label" style="margin-bottom:8px">Sesleri kendin seç <span class="muted" style="font-weight:600">(otomatik seçim yanlışsa)</span></p>
+    <div class="voice-pick__row">${["f", "m"].map(g => `
+      <label class="voice-pick__item"><span>${g === "f" ? "Kadın sesi" : "Erkek sesi"}</span>
+        <select data-g="${g}"><option value="">Otomatik</option>${list.map(v => `<option value="${esc(v.name)}" ${chosen[g] === v.name ? "selected" : ""}>${esc(shortName(v.name))} · ${esc(v.lang)}</option>`).join("")}</select></label>`).join("")}</div>` : "";
+  pickBox.querySelectorAll("select").forEach(sel => sel.addEventListener("change", () => {
+    store.set({ voicePick: { ...(store.get().voicePick || {}), [sel.dataset.g]: sel.value || undefined } });
+    renderVoices(); renderVoicePick();
+    speak(SAMPLE[sel.dataset.g][0], { voice: sel.dataset.g });
+  }));
+  const mine = device();
+  const missing = !list.length || !pickVoice("f")?.exact || !pickVoice("m")?.exact;
+  guideBox.innerHTML = missing ? `
+    <p class="seg-label" style="margin-bottom:8px">${icon("info", { size: 14, fill: false })} Gerçek kadın ve erkek sesi nasıl eklenir?</p>
+    <div class="voice-guide__grid">${Object.entries(GUIDES).sort(([a], [b]) => (b === mine) - (a === mine)).map(([k, [name, step, tip]]) => `
+      <div class="voice-guide__item ${k === mine ? "is-mine" : ""}"><b>${name}${k === mine ? ' <span class="chip chip--gold">Senin cihazın</span>' : ""}</b><span>${step}</span><small>${tip}</small></div>`).join("")}</div>` : "";
+}
+onVoices(renderVoicePick);
 render();
