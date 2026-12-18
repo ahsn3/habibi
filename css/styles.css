@@ -702,3 +702,17 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } }
 @media (max-width: 380px) { .header-stats { gap: 6px; } .header-stats .pill { padding-inline: 8px; } }
+
+/* Voice settings */
+.voice-card { display: grid; gap: var(--space-4); }
+.voice-card h3 { display: inline-flex; align-items: center; gap: 8px; }
+.voice-card__lead { font-size: 14px; line-height: 21px; max-width: 760px; }
+.voice-card__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-3); }
+.voice-slot { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--surface-page); }
+.voice-slot .grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.voice-slot b { font-size: 15px; } .voice-slot span { font-size: 12px; color: var(--ink-muted); }
+.voice-slot__ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface-raised); color: var(--ink-muted); }
+.voice-slot--f { border-left: 6px solid var(--fem, #C66C48); } .voice-slot--m { border-left: 6px solid var(--masc, #5BAFA5); }
+.voice-slot.is-ok .voice-slot__ic { background: var(--brand); color: var(--on-brand); }
+.voice-slot.is-approx .voice-slot__ic { background: var(--highlight); color: var(--on-highlight); }
+.voice-card__row { display: flex; gap: var(--space-6); align-items: center; flex-wrap: wrap; }

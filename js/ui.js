@@ -190,18 +190,60 @@ function next() {
 }
 
 // ---------- Speech (browser built-in, no API) ----------
+// Who is talking decides the voice:
+//  - a "speaker" form (ana 'ayez / ana 'ayza) is always read by a man / a woman, matching the form;
+//  - everything else is read in the learner's own voice (profile: Erkeğim / Kadınım),
+//    because the learner is the one who will say it — even "izzayyik?" said TO a woman.
+// Browsers don't report a voice's gender, so it is detected from the voice name
+// (Microsoft, Google, Apple Arabic voices). If the device has no voice of the wanted
+// gender, the closest Arabic voice is used and its pitch is shifted to approximate it.
 let voices = [];
+const voiceListeners = new Set();
 if ("speechSynthesis" in window) {
-  const load = () => voices = speechSynthesis.getVoices();
+  const load = () => { voices = speechSynthesis.getVoices(); voiceListeners.forEach(f => f()); };
   load(); speechSynthesis.addEventListener?.("voiceschanged", load);
 }
-export function speak(text, quiet = false) {
+export const onVoices = f => { voiceListeners.add(f); return () => voiceListeners.delete(f); };
+
+const FEMALE_NAMES = /\b(salma|hoda|zariyah|fatima|amina|laila|layla|leila|rana|sana|noura|iman|mouna|aysha|amal|amany|reem|maryam|mariam|amira|hala|huda|mona|dalia|nour|yasmin|female|woman)\b/i;
+const MALE_NAMES = /\b(shakir|naayf|naayef|hamed|hamdan|ismael|ali|bassel|taim|fahed|rami|omar|jamal|abdullah|moaz|laith|hedi|saleh|maged|majed|tarik|tariq|ahmed|khaled|male|man)\b/i;
+export function voiceGender(v) {
+  if (FEMALE_NAMES.test(v.name)) return "f";
+  if (MALE_NAMES.test(v.name)) return "m";
+  return null;
+}
+export const arabicVoices = () => voices.filter(v => /^ar([-_]|$)/i.test(v.lang));
+
+export function pickVoice(want) {
+  let best = null, bestScore = -1;
+  for (const v of arabicVoices()) {
+    const vg = voiceGender(v);
+    let s = vg === want ? 100 : vg === null ? 40 : 0;                   // right gender first
+    s += /eg/i.test(v.lang) ? 30 : 10;                                     // then Egyptian accent
+    if (/natural|online|neural|enhanced|premium/i.test(v.name)) s += 5;    // then nicer quality
+    if (s > bestScore) { bestScore = s; best = v; }
+  }
+  if (!best) return null;
+  const vg = voiceGender(best);
+  const pitch = vg === want ? 1 : vg === null ? (want === "f" ? 1.15 : 0.8) : (want === "f" ? 1.45 : 0.62);
+  return { voice: best, gender: vg, exact: vg === want, pitch };
+}
+
+export const learnerVoice = () => store.get().gender === "f" ? "f" : "m";
+// Voice for a word shown in form g ("m" | "f").
+export const voiceFor = (word, g) => word?.gender === "speaker" ? g : learnerVoice();
+
+export function speak(text, opts = {}) {
+  if (typeof opts === "boolean") opts = { quiet: opts };
+  const { quiet = false, voice } = opts;
   if (!("speechSynthesis" in window)) return quiet || toast("Tarayıcın sesli okumayı desteklemiyor.");
-  const v = voices.find(v => v.lang === "ar-EG") || voices.find(v => v.lang?.startsWith("ar"));
-  if (!v) return quiet || toast(`${icon("info", { size: 16, fill: false })} Bu cihazda Arapça ses yüklü değil.`);
+  const want = voice === "f" || voice === "m" ? voice : learnerVoice();
+  const p = pickVoice(want);
+  if (!p) return quiet || toast(`${icon("info", { size: 16, fill: false })} Bu cihazda Arapça ses yüklü değil.`);
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[—–]/g, "،"));
-  u.voice = v; u.lang = v.lang; u.rate = .85;
+  const u = new SpeechSynthesisUtterance(text.replace(/[—–]/g, "،").replace(/\s*\/\s*/g, "، "));
+  u.voice = p.voice; u.lang = p.voice.lang; u.pitch = p.pitch;
+  u.rate = store.get().voiceRate || .85;
   speechSynthesis.speak(u);
 }
 

@@ -42,7 +42,7 @@ export const build = {
 
 function arabicPrompt(word) {
   const f = g(word);
-  return `<div class="prompt-card"><button class="audio-btn" data-say="${esc(f.ar)}" aria-label="Dinle">${icon("volume", { size: 20, fill: false })}</button><div class="grow"><span class="ar" lang="ar">${f.ar}</span><span class="tl">${esc(f.tl)}</span></div></div>`;
+  return `<div class="prompt-card"><button class="audio-btn" data-say="${esc(f.ar)}" data-voice="${word.gender === "speaker" ? "m" : ""}" aria-label="Dinle">${icon("volume", { size: 20, fill: false })}</button><div class="grow"><span class="ar" lang="ar">${f.ar}</span><span class="tl">${esc(f.tl)}</span></div></div>`;
 }
 
 // ---------- player ----------
@@ -61,7 +61,7 @@ export function createPlayer({ steps, body, foot, footIn, bar, xpEl, gender = "m
     body.innerHTML = "";
     current = render[step.type](step, gender);
     body.append(current.el);
-    body.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
+    body.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say, { voice: b.dataset.voice })));
     onStep?.(i, step);
     if (step.type === "learn") {
       footIn.innerHTML = `<span class="muted" style="font-size:14px">${icon("sparkles", { size: 16, fill: false })} Yeni kelime</span><button class="btn btn--lg" id="go">Anladım ${icon("arrowRight", { size: 18 })}</button>`;
@@ -147,10 +147,10 @@ const render = {
         ${hasForms ? `
           <p class="learn__tr">${esc(word.tr)}</p>
           <div class="learn__forms">
-            <div class="learn__form learn__form--m"><span class="lbl">Eril · ${word.gender === "speaker" ? "erkek konuşur" : "erkeğe"}</span><span class="ar" lang="ar">${word.m.ar}</span><span class="tl">${esc(word.m.tl)}</span><button class="audio-btn" style="justify-self:end;width:36px;height:36px" data-say="${esc(word.m.ar)}" aria-label="Eril formu dinle">${icon("volume", { size: 16, fill: false })}</button></div>
-            <div class="learn__form learn__form--f"><span class="lbl">Dişil · ${word.gender === "speaker" ? "kadın konuşur" : "kadına"}</span><span class="ar" lang="ar">${word.f.ar}</span><span class="tl">${esc(word.f.tl)}</span><button class="audio-btn" style="justify-self:end;width:36px;height:36px" data-say="${esc(word.f.ar)}" aria-label="Dişil formu dinle">${icon("volume", { size: 16, fill: false })}</button></div>
+            <div class="learn__form learn__form--m"><span class="lbl">Eril · ${word.gender === "speaker" ? "erkek konuşur" : "erkeğe"}</span><span class="ar" lang="ar">${word.m.ar}</span><span class="tl">${esc(word.m.tl)}</span><button class="audio-btn" style="justify-self:end;width:36px;height:36px" data-say="${esc(word.m.ar)}" data-voice="${word.gender === "speaker" ? "m" : ""}" aria-label="${word.gender === "speaker" ? "Erkek sesiyle dinle" : "Eril formu dinle"}">${icon("volume", { size: 16, fill: false })}</button></div>
+            <div class="learn__form learn__form--f"><span class="lbl">Dişil · ${word.gender === "speaker" ? "kadın konuşur" : "kadına"}</span><span class="ar" lang="ar">${word.f.ar}</span><span class="tl">${esc(word.f.tl)}</span><button class="audio-btn" style="justify-self:end;width:36px;height:36px" data-say="${esc(word.f.ar)}" data-voice="${word.gender === "speaker" ? "f" : ""}" aria-label="${word.gender === "speaker" ? "Kadın sesiyle dinle" : "Dişil formu dinle"}">${icon("volume", { size: 16, fill: false })}</button></div>
           </div>` : `
-          <div style="display:flex;align-items:center;gap:16px"><button class="audio-btn" data-say="${esc(f.ar)}" aria-label="Dinle">${icon("volume", { size: 20, fill: false })}</button><p class="learn__word ar" lang="ar" style="flex:1">${f.ar}</p></div>
+          <div style="display:flex;align-items:center;gap:16px"><button class="audio-btn" data-say="${esc(f.ar)}" data-voice="${word.gender === "speaker" ? gender : ""}" aria-label="Dinle">${icon("volume", { size: 20, fill: false })}</button><p class="learn__word ar" lang="ar" style="flex:1">${f.ar}</p></div>
           <p class="learn__tl">${esc(f.tl)}</p>
           <p class="learn__tr">${esc(word.tr)}</p>`}
         ${word.note ? `<p class="learn__note">${icon("info", { size: 18, fill: false })}${esc(word.note)}</p>` : ""}
@@ -198,13 +198,13 @@ const render = {
   pairs(step) {
     const left = shuffle(step.words), right = shuffle(step.words);
     const node = el(`<h2 class="q-title">${esc(step.title)}</h2><p class="q-sub">Arapça kelimeyi anlamıyla eşleştir.</p>
-      <div class="pairs"><div class="pairs__col">${left.map(w => `<button class="pair" data-side="a" data-id="${w.id}"><span class="ar" lang="ar">${g(w).ar}</span></button>`).join("")}</div>
+      <div class="pairs"><div class="pairs__col">${left.map(w => `<button class="pair" data-side="a" data-id="${w.id}" data-voice="${w.gender === "speaker" ? "m" : ""}"><span class="ar" lang="ar">${g(w).ar}</span></button>`).join("")}</div>
       <div class="pairs__col">${right.map(w => `<button class="pair" data-side="b" data-id="${w.id}">${w.img ? `<span class="emoji" aria-hidden="true">${w.img}</span>` : ""}<span>${esc(w.tr)}</span></button>`).join("")}</div></div>`);
     let a = null, b = null, matched = 0, errors = 0;
     const api = { el: node };
     node.querySelectorAll(".pair").forEach(p => p.addEventListener("click", () => {
       if (p.classList.contains("is-matched")) return;
-      if (p.dataset.side === "a") { a?.classList.remove("is-selected"); a = p; speak(p.textContent, true); } else { b?.classList.remove("is-selected"); b = p; }
+      if (p.dataset.side === "a") { a?.classList.remove("is-selected"); a = p; speak(p.textContent, { quiet: true, voice: p.dataset.voice }); } else { b?.classList.remove("is-selected"); b = p; }
       p.classList.add("is-selected");
       if (a && b) {
         if (a.dataset.id === b.dataset.id) {
@@ -244,7 +244,7 @@ const render = {
         if (api.locked) return;
         picked.splice(picked.indexOf(+t.dataset.k), 1); chip.remove(); t.classList.remove("is-used"); sync();
       });
-      line.append(chip); speak(t.textContent, true); sync();
+      line.append(chip); speak(t.textContent, { quiet: true, voice: step.sentence.voice }); sync();
     }));
     api.check = () => ({ ok: picked.map(k => step.tokens[k]).join(" ") === step.sentence.words.join(" ") });
     api.lock = () => { api.locked = true; };

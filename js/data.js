@@ -134,7 +134,7 @@ export const LESSONS = [
         ex: { ar: "ده صاحبي كريم، ودي صاحبتي منى.", tl: "da sahbi Karim, w di sahbeti Mona.", tr: "Bu arkadaşım Kerim, bu da arkadaşım Mona." } }
     ],
     sentences: [
-      { words: ["أنا", "عايز", "قهوة"], tl: "ana 'ayez ahwa", tr: "Kahve istiyorum. (erkek)" },
+      { words: ["أنا", "عايز", "قهوة"], tl: "ana 'ayez ahwa", tr: "Kahve istiyorum. (erkek)", voice: "m" },
       { words: ["إنتي", "عاملة", "إيه؟"], tl: "enti 'amla eh?", tr: "Nasılsın? (kadına)" }
     ],
     genderDrills: [
@@ -223,7 +223,7 @@ export const LESSONS = [
     ],
     sentences: [
       { words: ["لو سمحت", "بكام", "ده؟"], tl: "law samaht, b-kam da?", tr: "Bakar mısınız, bu kaç para?" },
-      { words: ["عايز", "إزازة", "مية"], tl: "'ayez ezazet mayya", tr: "Bir şişe su istiyorum." }
+      { words: ["عايز", "إزازة", "مية"], tl: "'ayez ezazet mayya", tr: "Bir şişe su istiyorum. (erkek)", voice: "m" }
     ]
   }
 ];

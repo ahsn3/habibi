@@ -1,6 +1,6 @@
 import { LESSONS, ACHIEVEMENTS, ALL_WORDS } from "../data.js";
 import { store, dayKey } from "../store.js";
-import { mountShell, icon, esc, medal, toast, fmt } from "../ui.js";
+import { mountShell, icon, esc, medal, toast, fmt, speak, pickVoice, arabicVoices, onVoices } from "../ui.js";
 
 mountShell("progress");
 const view = document.getElementById("view");
@@ -56,6 +56,19 @@ function render() {
         <div class="card achv ${d ? "" : "locked"}">${medal(a.icon, !d, 80)}<b>${esc(a.name)}</b><span>${esc(a.desc)}</span>${d ? `<small>${icon("check", { size: 12, fill: false })} ${new Date(d + "T12:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}</small>` : ""}</div>`; }).join("")}</div>
     </section>
 
+    <section class="card voice-card" style="margin-top:var(--space-12)">
+      <div class="card-head"><h3>${icon("volume", { size: 20, fill: false })} Sesler</h3></div>
+      <p class="muted voice-card__lead">Konuşan kadınsa kadın sesi, erkekse erkek sesi duyarsın. "Ana 'ayza" gibi kadının söylediği formlar her zaman kadın sesiyle, "ana 'ayez" gibi erkeğin söylediği formlar her zaman erkek sesiyle okunur. Diğer her şey senin sesinle (yukarıdaki <b>Ben</b> seçimi) okunur, çünkü onları sen söyleyeceksin.</p>
+      <div class="voice-card__grid">
+        <div class="voice-slot" id="vs-f"></div>
+        <div class="voice-slot" id="vs-m"></div>
+      </div>
+      <div class="voice-card__row">
+        <div><span class="seg-label">Okuma hızı</span><div class="seg" role="group" aria-label="Okuma hızı" id="rate">
+          <button data-r="0.85" aria-pressed="${(s.voiceRate || .85) > .7}">Normal</button><button data-r="0.6" aria-pressed="${(s.voiceRate || .85) <= .7}">Yavaş</button></div></div>
+        <p class="muted" style="font-size:12px;max-width:380px" id="voice-help"></p>
+      </div>
+    </section>
     <section class="card demo-note" style="margin-top:var(--space-12);align-items:center;justify-content:space-between;flex-wrap:wrap">
       <div style="display:flex;gap:12px;align-items:flex-start">${icon("info", { size: 20, fill: false })}<span><b style="color:var(--ink)">Demo araçları</b><br>İlerlemen yalnızca bu tarayıcıda saklanır. Sunum için hazır profil yükleyebilir ya da her şeyi sıfırlayabilirsin.</span></div>
       <div class="demo-tools">
@@ -71,5 +84,37 @@ function render() {
   $("unlock").addEventListener("click", () => { store.set({ unlockAll: !store.get().unlockAll }); toast(store.get().unlockAll ? "Tüm dersler açıldı" : "Kilitler geri geldi"); render(); });
   $("demo").addEventListener("click", () => { store.loadDemo(); toast("Demo profili yüklendi"); render(); });
   $("reset").addEventListener("click", () => { if (confirm("Tüm ilerlemen silinecek. Emin misin?")) { store.reset(); toast("İlerleme sıfırlandı"); render(); } });
+  renderVoices();
 }
+
+// ---------- Voice settings ----------
+const shortName = n => n.replace(/^(Microsoft|Google)\s+/, "").split(/\s+(?:Online|-|\()/)[0];
+const SAMPLE = { f: ["أهلاً! أنا عايزة قهوة لو سمحت.", "Kadın sesi"], m: ["أهلاً! أنا عايز قهوة لو سمحت.", "Erkek sesi"] };
+function renderVoices() {
+  const box = id => document.getElementById(id);
+  if (!box("vs-f")) return;
+  const hasSpeech = "speechSynthesis" in window, any = hasSpeech && arabicVoices().length > 0;
+  for (const g of ["f", "m"]) {
+    const p = any ? pickVoice(g) : null;
+    const status = !hasSpeech ? "Tarayıcı sesli okumayı desteklemiyor"
+      : !p ? "Bu cihazda Arapça ses yok"
+      : p.exact ? `${esc(shortName(p.voice.name))} · ${esc(p.voice.lang)}`
+      : `Ayrı ${g === "f" ? "kadın" : "erkek"} sesi yok: ${esc(shortName(p.voice.name))} sesi ${g === "f" ? "inceltilerek" : "kalınlaştırılarak"} kullanılıyor`;
+    box(`vs-${g}`).className = `voice-slot voice-slot--${g} ${p?.exact ? "is-ok" : p ? "is-approx" : "is-none"}`;
+    box(`vs-${g}`).innerHTML = `
+      <div class="voice-slot__ic">${icon(p?.exact ? "check" : p ? "info" : "x", { size: 18, fill: false })}</div>
+      <div class="grow"><b>${SAMPLE[g][1]}</b><span>${status}</span></div>
+      <button class="mini-audio" data-g="${g}" aria-label="${SAMPLE[g][1]}ni dene" ${p ? "" : "disabled"}>${icon("volume", { size: 18, fill: false })}</button>`;
+    box(`vs-${g}`).querySelector("button").addEventListener("click", () => speak(SAMPLE[g][0], { voice: g }));
+  }
+  const exactBoth = any && pickVoice("f").exact && pickVoice("m").exact;
+  box("voice-help").innerHTML = exactBoth ? "Cihazında hem kadın hem erkek Arapça ses var. Harika!"
+    : "En doğal Mısır sesleri için <b>Microsoft Edge</b> tarayıcısını kullan (Salma ve Shakir). Windows'ta: Ayarlar › Saat ve dil › Konuşma › Ses ekle › <b>Arapça (Mısır)</b>. Telefonda: metin okuma ayarlarından Arapça ses paketini indir.";
+  document.querySelectorAll("#rate button").forEach(b => b.onclick = () => {
+    store.set({ voiceRate: +b.dataset.r });
+    document.querySelectorAll("#rate button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    speak(SAMPLE[store.get().gender === "f" ? "f" : "m"][0]);
+  });
+}
+onVoices(renderVoices);
 render();

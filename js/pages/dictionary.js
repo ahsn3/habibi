@@ -47,8 +47,8 @@ function card(w, s) {
   const head = w.m ? `
       <p class="vocab__tr">${w.img ? `${w.img} ` : ""}${esc(w.tr)}</p>
       <div class="vocab__forms">
-        <div class="vocab__form vocab__form--m"><div><span class="lbl">Eril · ${w.gender === "speaker" ? "erkek konuşur" : "erkeğe"}</span><br><i class="tl">${esc(w.m.tl)}</i></div><span class="ar" lang="ar">${w.m.ar}</span><button class="mini-audio" data-say="${esc(w.m.ar)}" aria-label="Dinle">${icon("volume", { size: 16, fill: false })}</button></div>
-        <div class="vocab__form vocab__form--f"><div><span class="lbl">Dişil · ${w.gender === "speaker" ? "kadın konuşur" : "kadına"}</span><br><i class="tl">${esc(w.f.tl)}</i></div><span class="ar" lang="ar">${w.f.ar}</span><button class="mini-audio" data-say="${esc(w.f.ar)}" aria-label="Dinle">${icon("volume", { size: 16, fill: false })}</button></div>
+        <div class="vocab__form vocab__form--m"><div><span class="lbl">Eril · ${w.gender === "speaker" ? "erkek konuşur" : "erkeğe"}</span><br><i class="tl">${esc(w.m.tl)}</i></div><span class="ar" lang="ar">${w.m.ar}</span><button class="mini-audio" data-say="${esc(w.m.ar)}" data-voice="${w.gender === "speaker" ? "m" : ""}" aria-label="${w.gender === "speaker" ? "Erkek sesiyle dinle" : "Dinle"}">${icon("volume", { size: 16, fill: false })}</button></div>
+        <div class="vocab__form vocab__form--f"><div><span class="lbl">Dişil · ${w.gender === "speaker" ? "kadın konuşur" : "kadına"}</span><br><i class="tl">${esc(w.f.tl)}</i></div><span class="ar" lang="ar">${w.f.ar}</span><button class="mini-audio" data-say="${esc(w.f.ar)}" data-voice="${w.gender === "speaker" ? "f" : ""}" aria-label="${w.gender === "speaker" ? "Kadın sesiyle dinle" : "Dinle"}">${icon("volume", { size: 16, fill: false })}</button></div>
       </div>` : `
       <div style="display:flex;align-items:center;gap:12px"><button class="mini-audio" data-say="${esc(w.ar)}" aria-label="Dinle">${icon("volume", { size: 18, fill: false })}</button><p class="vocab__word ar" lang="ar" style="flex:1">${w.ar}</p></div>
       <p class="tl">${esc(w.tl)}</p>
@@ -68,7 +68,7 @@ function render() {
     <div class="empty" style="grid-column:1/-1"><img src="assets/img/mismis-mascot.svg" alt=""><b style="color:var(--ink);font-size:18px">Hiçbir şey bulamadım, ma'lesh!</b>
     <p>${filter === "fav" ? "Henüz favorin yok. Bir kelimenin yer imine dokun." : filter === "learned" ? "Henüz kelime öğrenmedin. İlk derse başla!" : "Başka bir kelime dene ya da filtreleri temizle."}</p>
     ${filter === "learned" ? `<a class="btn" href="lesson.html?id=ahlan">İlk derse başla</a>` : `<button class="btn btn--soft" id="reset">Filtreleri temizle</button>`}</div>`;
-  $("grid").querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say)));
+  $("grid").querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(b.dataset.say, { voice: b.dataset.voice })));
   $("grid").querySelectorAll("[data-fav]").forEach(b => b.addEventListener("click", () => { store.toggleFavorite(b.dataset.fav); b.setAttribute("aria-pressed", store.get().favorites.includes(b.dataset.fav)); if (filter === "fav") render(); }));
   $("reset")?.addEventListener("click", () => { q = ""; lesson = "all"; filter = "all"; $("q").value = ""; $("lesson").value = "all"; setFilter("all"); });
 }

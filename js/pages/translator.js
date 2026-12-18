@@ -30,7 +30,7 @@ const wordFuse = new Fuse(Object.keys(WORDS).map(k => ({ k })), { keys: ["k"], t
 
 // Reverse index: Egyptian (Arabic script or Latin) → Turkish.
 const revItems = [];
-const addRev = (ar, tl, tr, exp, extra = "") => ar && revItems.push({ a: normAr(ar), t: normTl(tl || ""), ar, tl, tr, exp, extra });
+const addRev = (ar, tl, tr, exp, extra = "") => ar && revItems.push({ a: normAr(ar), t: normTl(tl || ""), ar, tl, tr, exp, extra, voice: extra === "kadın söyler" ? "f" : extra === "erkek söyler" ? "m" : null });
 for (const p of ALL_PHRASES) {
   const tr = cap(p.keys[0]);
   if (p.ar) addRev(p.ar, p.tl, tr, p.exp);
@@ -153,7 +153,7 @@ function translateAr(text) {
   const hit = exact ? { item: exact, score: 0 } : revFuse.search(isArabic(raw) ? a : t)[0];
   if (!hit || hit.score > 0.35) return { kind: "none", also: [] };
   const r = hit.item;
-  return { kind: "reverse", tr: r.tr, ar: r.ar, tl: r.tl, exp: r.exp, extra: r.extra, near: !exact && hit.score > 0.05 };
+  return { kind: "reverse", tr: r.tr, ar: r.ar, tl: r.tl, exp: r.exp, extra: r.extra, voice: r.voice, near: !exact && hit.score > 0.05 };
 }
 
 function pickForm(p) {
@@ -234,6 +234,8 @@ function show() {
   result = dir === "tr" ? translateTr(input.value) : translateAr(input.value);
   $("count").textContent = `${input.value.length}/120`;
   $("say").disabled = $("copy").disabled = !(result && result.kind !== "none");
+  const vw = result?.voice || speaker;
+  $("say").title = $("say").ariaLabel = vw === "f" ? "Kadın sesiyle dinle" : "Erkek sesiyle dinle";
   if (!result) {
     out.innerHTML = `<div class="tr-empty"><img src="assets/img/mismis-mascot.svg" alt=""><p>Çeviri burada görünecek.<br>Soldan yaz ya da aşağıdan bir örnek seç.</p></div>`;
   } else if (result.kind === "none") {
@@ -313,7 +315,9 @@ $("swap").addEventListener("click", () => {
   input.value = carry || "";
   show();
 });
-$("say").addEventListener("click", () => result?.ar && speak(result.ar));
+// The user is the one talking, so the voice follows "Ben (konuşan)" — except a reverse match
+// that is clearly a man's or a woman's form (e.g. "ana 'ayza" is always a woman).
+$("say").addEventListener("click", () => result?.ar && speak(result.ar, { voice: result.voice || speaker }));
 $("copy").addEventListener("click", async () => {
   if (!result?.ar) return;
   const text = result.kind === "reverse" ? `${result.tr}\n${result.ar} (${result.tl})` : `${result.ar}\n${result.tl}`;
