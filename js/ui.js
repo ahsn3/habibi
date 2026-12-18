@@ -82,19 +82,32 @@ export function mountShell(active) {
           <span class="pill pill--streak" title="Günlük seri">${icon("flame", { size: 16 })}<b data-bind="streak"></b></span>
           <span class="pill pill--xp" title="Toplam XP">${icon("zap", { size: 16 })}<b data-bind="xp"></b></span>
           <button class="icon-btn" id="theme-btn" aria-label="Temayı değiştir"></button>
+          <button class="icon-btn menu-btn" id="menu-btn" aria-label="Menüyü aç" aria-expanded="false" aria-controls="mobile-menu">${icon("menu", { size: 22, fill: false })}</button>
         </div>
-      </div>`;
+      </div>
+      <nav class="mobile-menu" id="mobile-menu" aria-label="Menü" hidden>
+        <div class="container mobile-menu__in">
+          ${NAV.map(n => `<a href="${n.href}" class="${n.id === active ? "is-active" : ""}" ${n.id === active ? 'aria-current="page"' : ""}><span class="mobile-menu__ic">${icon(n.icon, { size: 20, fill: false })}</span>${n.label}${icon("arrowRight", { size: 16, fill: false })}</a>`).join("")}
+        </div>
+      </nav>`;
     header.querySelector("#theme-btn").addEventListener("click", () => {
       store.set({ theme: store.get().theme === "dark" ? "light" : "dark" });
       applyTheme(); bindStats();
     });
+    const btn = header.querySelector("#menu-btn"), menu = header.querySelector("#mobile-menu");
+    const setOpen = open => {
+      menu.hidden = !open;
+      btn.setAttribute("aria-expanded", open);
+      btn.setAttribute("aria-label", open ? "Menüyü kapat" : "Menüyü aç");
+      btn.innerHTML = icon(open ? "x" : "menu", { size: 22, fill: false });
+      document.body.classList.toggle("menu-open", open);
+    };
+    btn.addEventListener("click", e => { e.stopPropagation(); setOpen(menu.hidden); });
+    document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) setOpen(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { setOpen(false); btn.focus(); } });
+    matchMedia("(min-width: 961px)").addEventListener("change", e => e.matches && setOpen(false));
   }
-  const bottom = document.getElementById("bottom-nav");
-  if (bottom) {
-    bottom.className = "bottom-nav";
-    bottom.setAttribute("aria-label", "Alt menü");
-    bottom.innerHTML = NAV.filter(n => n.id !== "quiz").map(n => `<a href="${n.href}" class="${n.id === active ? "is-active" : ""}">${icon(n.icon, { size: 22, fill: false })}<span>${n.label}</span></a>`).join("");
-  }
+  document.getElementById("bottom-nav")?.remove();
   bindStats();
   store.subscribe(bindStats);
 }
