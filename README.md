@@ -33,8 +33,11 @@ masculine/feminine forms where they differ, and an example sentence.
 Exercises: multiple choice, image-to-word matching, pair matching, sentence ordering, gender drills,
 with feedback, XP, stars, streaks, completion screens and achievement animations.
 
-The translator is a **demo**: it matches a local dataset of ~40 phrases and ~45 words (`js/data.js`),
-with masculine/feminine output for speaker and listener.
+The translator works fully offline, in both directions (Turkish → Egyptian and Egyptian → Turkish, Arabic script or Latin).
+It uses ~150 ready phrases in 10 categories (`js/phrasebook.js`), ~230 words, sentence patterns
+("… istiyorum", "… nerede?", "… var mı?", "… kaç para?", "… seviyorum", "… lütfen", "…-e gitmek istiyorum")
+and typo-tolerant matching with [Fuse.js](https://fusejs.io) (Apache-2.0, vendored in `js/vendor/`). It never outputs Modern Standard Arabic,
+and gives masculine/feminine output for speaker and listener.
 
 ## Tech
 
